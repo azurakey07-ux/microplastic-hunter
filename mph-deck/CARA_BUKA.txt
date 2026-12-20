@@ -1,0 +1,20 @@
+===================================================================
+  MICROPLASTIC HUNTER (MPH-2026-01) — INTERACTIVE REPORT DECK v3.0
+  Dark Atmospheric Scrollytelling (Contra Labs-Inspired)
+  Kelompok 5 Project · Telkom University · Manajemen Proyek 2026/2027
+===================================================================
+
+CARA MEMBUKA WEBSITE PRESENTASI (OFFLINE · TANPA INSTALL NODE.JS):
+1. Ekstrak seluruh isi ZIP ini ke satu folder.
+2. Klik dua kali: BUKA_PRESENTASI.bat
+3. Browser otomatis terbuka di http://127.0.0.1:5176/
+4. Biarkan jendela PowerShell terbuka selama presentasi berlangsung.
+
+NAVIGASI & KONTROL PRESENTER:
+- Scroll halus bab per bab, atau klik titik / bintang ✦ di rel kiri layar
+  untuk melompat cepat ke salah satu dari 7 Bab:
+  01 Intro · 02 Scope & Lab · 03 Charter & Plan · 04 Cost & Cash Flow
+  05 Team & Levelling · 06 Risk & Control · 07 Conclusion
+- Tombol ? (pojok kanan grafik) atau tombol D : Panel Metodologi & Rumus Q&A Dosen
+- Tombol L : Virtual Laser Pointer untuk menunjuk grafik di proyektor
+- ESC      : Menutup panel Q&A / Lightbox Gantt / mematikan Laser

@@ -1,0 +1,259 @@
+@import "tailwindcss";
+
+:root {
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Barlow', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Matte Editorial Botanical & Mineral Surfaces (Zero Neon / Zero Pitch Black) */
+  --surface-intro: #132627;
+  --surface-lab: #162a2e;
+  --surface-plan: #2e4330;
+  --surface-finance: #18222f;
+  --surface-team: #25362b;
+  --surface-risk: #281f1f;
+  --surface-closing: #122728;
+
+  /* Editorial Ink & Hairline System */
+  --ink-primary: #f4f1ea;
+  --ink-secondary: #c5cdc7;
+  --ink-subtle: #92a096;
+  --rule: rgba(244, 241, 234, 0.14);
+  --rule-strong: rgba(244, 241, 234, 0.26);
+
+  /* Single Matte Botanical Accent + Restrained Semantic Chart Mutes */
+  --accent: #c6f572;
+  --accent-ink: #132627;
+  --tone-sage: #8fa895;
+  --tone-slate: #86abb8;
+  --tone-ochre: #e8c97e;
+  --tone-clay: #d96b6b;
+}
+
+/* CRITICAL: Always use overflow-x: clip (never hidden) so position: sticky works! */
+html {
+  background-color: var(--surface-intro);
+  color: var(--ink-primary);
+  overflow-x: clip;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+body,
+#root {
+  background-color: var(--surface-intro);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Flat Matte Editorial Surfaces (Zero Glassmorphism, Zero Heavy Drop Shadows) */
+.ed-surface {
+  background-color: rgba(244, 241, 234, 0.04);
+  border: 1px solid var(--rule);
+}
+
+.ed-surface-interactive {
+  background-color: rgba(244, 241, 234, 0.035);
+  border: 1px solid var(--rule);
+  transition: background-color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+}
+
+.ed-surface-interactive:hover {
+  background-color: rgba(244, 241, 234, 0.07);
+  border-color: var(--rule-strong);
+}
+
+.ed-rule-t {
+  border-top: 1px solid var(--rule);
+}
+
+.ed-rule-b {
+  border-bottom: 1px solid var(--rule);
+}
+
+.ed-rule-y {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Matte Chartreuse Action Pill (Zero Neon Glow!) */
+.ed-accent-pill {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  transition: background-color 0.22s ease, transform 0.22s ease;
+}
+.ed-accent-pill:hover {
+  background-color: #d4f88e;
+}
+
+/* Contra Labs Two-State Vertical Slide-Text Hover */
+.ed-slide-cta {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ed-slide-cta .slide-track {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  height: 1.25em;
+  line-height: 1.25em;
+}
+
+.ed-slide-cta .slide-text-start,
+.ed-slide-cta .slide-text-end {
+  display: block;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ed-slide-cta .slide-text-end {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+}
+
+.ed-slide-cta:hover .slide-text-start,
+.ed-slide-cta:focus-visible .slide-text-start,
+.ed-slide-cta:hover .slide-text-end,
+.ed-slide-cta:focus-visible .slide-text-end {
+  transform: translateY(-100%);
+}
+
+/* Quiet Circular ? Button (Contra Labs Chart Utility) */
+.ed-q-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 234, 0.28);
+  background: transparent;
+  color: rgba(244, 241, 234, 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease;
+}
+.ed-q-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(198, 245, 114, 0.08);
+}
+
+/* GPU-Promoted Portal & Video Layers */
+.mph-portal-stage {
+  contain: layout paint style;
+  transform: translateZ(0);
+}
+
+.mph-gpu {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* Mobile Bottom Frosted Pill (Contra Labs Mobile Pattern) */
+.ed-mobile-pill {
+  background: rgba(19, 34, 34, 0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(244, 241, 234, 0.16);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+}
+
+/* Kinetic Serif Mask Reveal */
+.kinetic-mask {
+  overflow: hidden;
+  display: block;
+}
+
+@keyframes drawCurve {
+  from {
+    stroke-dashoffset: 1600;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kenBurnsSlow {
+  0%, 100% {
+    transform: scale3d(1.01, 1.01, 1);
+  }
+  50% {
+    transform: scale3d(1.06, 1.06, 1);
+  }
+}
+
+.animate-draw-curve {
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 0;
+  animation: drawCurve 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-drawer-in {
+  animation: drawerSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 22s ease-in-out infinite;
+}
+
+.laser-cursor-active,
+.laser-cursor-active * {
+  cursor: none !important;
+}
+
+/* Subtle Editorial Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #132627;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(244, 241, 234, 0.24);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(244, 241, 234, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-draw-curve,
+  .animate-drawer-in,
+  .animate-ken-burns {
+    animation: none !important;
+  }
+}

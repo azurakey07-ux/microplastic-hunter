@@ -1,0 +1,11 @@
+.firecrawl/
+node_modules/
+mph-web/node_modules/
+mph-deck/node_modules/
+mph-web/dist/
+mph-deck/dist/
+mph-deck-rust/web/
+mph-deck/co-creation/raw-videos/
+mph-deck-rust/target/
+*.zip
+_site/

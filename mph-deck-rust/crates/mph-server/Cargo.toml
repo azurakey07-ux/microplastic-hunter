@@ -1,0 +1,8 @@
+[package]
+name = "mph-server"
+version = "1.0.0"
+edition = "2021"
+
+[[bin]]
+name = "mph-presentasi"
+path = "src/main.rs"

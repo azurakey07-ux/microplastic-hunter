@@ -1,0 +1,70 @@
+name: Deploy MPH-2026-01 Websites to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build Slide Presentasi Utama v6.1 (mph-deck)
+        working-directory: mph-deck
+        run: |
+          rm -f package-lock.json
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Build Website Master Project Plan (mph-web)
+        working-directory: mph-web
+        run: |
+          rm -f package-lock.json
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Assemble unified GitHub Pages bundle
+        run: |
+          rm -rf _site
+          mkdir -p _site/presentasi _site/website
+          touch _site/.nojekyll
+          cp portal/index.html _site/index.html
+          cp -r mph-deck/dist/. _site/presentasi/
+          cp -r mph-web/dist/. _site/website/
+          ls -la _site _site/presentasi _site/website
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

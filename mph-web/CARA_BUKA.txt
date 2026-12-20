@@ -1,0 +1,15 @@
+CARA MEMBUKA WEBSITE MICROPLASTIC HUNTER (MPH-2026-01)
+==========================================================
+
+Tidak perlu install Node.js, npm, atau Python!
+
+LANGKAH BUKA DI LAPTOP WINDOWS:
+1. Ekstrak seluruh isi file ZIP ini terlebih dahulu (klik kanan -> Extract All...).
+   PENTING: Jangan jalankan langsung dari dalam preview ZIP tanpa diekstrak.
+2. Buka folder hasil ekstrak, lalu klik 2x (double-click) file:
+   -> BUKA_WEBSITE.bat
+3. Jika muncul peringatan Windows SmartScreen ("Windows protected your PC"),
+   klik "More info" -> "Run anyway".
+4. Browser akan otomatis terbuka ke http://127.0.0.1:5175/
+5. Biarkan jendela hitam PowerShell tetap terbuka selama presentasi/melihat website.
+   Untuk menutup server, tekan Ctrl+C atau tutup jendela hitam tersebut.
