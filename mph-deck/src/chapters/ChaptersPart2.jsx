@@ -906,7 +906,7 @@ const TEAM_PORTRAIT_META = {
   "P-01": { shortName: "Ichsan", avatar: "./images/v4/avatar-p01-ichsan.jpg", barPct: 86, hoursLabel: "272 Jam", barColor: "#8FA895" },
   "P-02": { shortName: "Salwa", avatar: "./images/v4/avatar-p02-salwa.jpg", barPct: 96, hoursLabel: "300 Jam", barColor: "#8FA895" },
   "P-03": { shortName: "Balqis", avatar: "./images/v4/avatar-p03-balqis.jpg", barPct: 96, hoursLabel: "300 Jam", barColor: "#8FA895" },
-  "P-04": { shortName: "Malika", avatar: "./images/v4/avatar-p04-malika.webp", barPct: 96, hoursLabel: "300 Jam", barColor: "#8FA895" },
+  "P-04": { shortName: "Malika", avatar: "./images/v4/avatar-p04-malika.jpg", barPct: 96, hoursLabel: "300 Jam", barColor: "#8FA895" },
   "EXT-01": { shortName: "EXT-01", avatar: "./images/v4/avatar-ext01-reviewer.webp", barPct: 54, hoursLabel: "SLA W17–22", barColor: "#D4A373" },
 };
 

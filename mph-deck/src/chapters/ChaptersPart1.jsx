@@ -38,7 +38,7 @@ const INTRO_AVATARS = {
   "P-01": "./images/v4/avatar-p01-ichsan.jpg",
   "P-02": "./images/v4/avatar-p02-salwa.jpg",
   "P-03": "./images/v4/avatar-p03-balqis.jpg",
-  "P-04": "./images/v4/avatar-p04-malika.webp",
+  "P-04": "./images/v4/avatar-p04-malika.jpg",
   "EXT-01": "./images/v4/avatar-ext01-reviewer.webp",
 };
 
