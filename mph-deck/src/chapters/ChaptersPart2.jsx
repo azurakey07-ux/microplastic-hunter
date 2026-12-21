@@ -83,7 +83,7 @@ const fmtId = (n, dec = 2) => n.toFixed(dec).replace(".", ",");
    CHAPTER 04 — MINERAL INDIGO (#18222F): TCO + CASH FLOW & 7A FORMULAS/PV
    ============================================================================ */
 export function Chapter04Finance({ onOpenQa }) {
-  const [tcoView, setTcoView] = useState("pilot");
+  const [tcoView, setTcoView] = useState("study");
   const [cfView, setCfView] = useState("chart");
   const [modelKey, setModelKey] = useState("modelB");
   const [scenarioKey, setScenarioKey] = useState("moderat");
@@ -114,6 +114,49 @@ export function Chapter04Finance({ onOpenQa }) {
   const tco =
     tcoView === "pilot"
       ? {
+          lensLabel: "Lensa 2 · Simulasi Pra-Investasi (WBS 5.2)",
+          leftTitle: "Komponen Simulasi Pilot IPAL",
+          leftTotal: 805.56,
+          leftTotalDec: 2,
+          leftSubNote:
+            "Objek kajian pra-investasi 1 unit IPAL komunal (bukan belanja fisik saat ini). Rumus TCO: (450 + 275) ÷ 0,90.",
+          rows: [
+            {
+              tag: "CAPEX Pilot · 55,9% dari TCO",
+              val: 450,
+              dec: 0,
+              prefix: "Rp",
+              t: "Unit Filtrasi UF + Gateway & Sensor IoT",
+              d: "Investasi awal (I₀) simulasi implementasi 1 unit IPAL komunal pada WBS 5.2",
+              c: "#F4F1EA",
+            },
+            {
+              tag: "OPEX Operasional 5 Thn · 34,1% dari TCO",
+              val: 275,
+              dec: 0,
+              prefix: "Rp",
+              t: "Energi, Membran, IoT & Maintenance",
+              d: "5 tahun × Rp55 Jt/thn (Energi Rp20 Jt · Membran Rp18 Jt · Cloud/IoT Rp10 Jt · Maint. Rp7 Jt)",
+              c: "#C6F572",
+            },
+            {
+              tag: "Contingency Reserve · 10,0% dari TCO",
+              val: 80.56,
+              dec: 2,
+              prefix: "Rp",
+              t: "Cadangan Risiko Implementasi (÷ 0,90)",
+              d: "Cadangan 10% dari total TCO sesuai rumus Slide 7 untuk mengantisipasi deviasi biaya",
+              c: "#E8C97E",
+            },
+          ],
+          bridgeTitle: "Jembatan Parameter ke Analisis Finansial — Model B Baseline (Simulasi Pilot WBS 5.2)",
+          bridgeItems: [
+            { k: "Initial Investment (I₀)", v: "Rp450 Jt (Simulasi)" },
+            { k: "Annual Gross Benefit", v: "~Rp210 Jt/thn" },
+            { k: "Annual OPEX", v: "Rp55 Jt/thn" },
+            { k: "Annual Net Cash Flow", v: "Rp135–175 Jt/thn" },
+            { k: "Evaluation Period", v: "5 Tahun (r = 10%)" },
+          ],
           title: "5-Year TCO Pilot IPAL (Model B)",
           num: 805.56,
           bubbles: [
@@ -153,6 +196,58 @@ export function Chapter04Finance({ onOpenQa }) {
           ],
         }
       : {
+          lensLabel: "Lensa 1 · Anggaran Proyek Studi Nyata (24 Minggu)",
+          leftTitle: "Pagu Proyek Studi (24 Mgg)",
+          leftTotal: 180.0,
+          leftTotalDec: 0,
+          leftSubNote:
+            "Rp139 Jt + Rp26 Jt + Rp15 Jt = Rp180 Jt terkunci (WBS Rp165 Jt + Reserve Rp15 Jt). Ditambah Cloud 5 thn Rp30 Jt → TCO Rp210 Jt.",
+          rows: [
+            {
+              tag: "OPEX Studi · 77,2% dari Rp180 Jt",
+              val: 139,
+              dec: 0,
+              prefix: "Rp",
+              t: "Tim 4 Internal, Riset & EXT-01",
+              d: "P-01 Rp34 Jt · 3 Specialist Rp90 Jt · Komputasi Rp9 Jt · EXT-01 Rp6 Jt",
+              c: "#F4F1EA",
+            },
+            {
+              tag: "CAPEX Digital · 14,4% dari Rp180 Jt",
+              val: 26,
+              dec: 0,
+              prefix: "Rp",
+              t: "Software CAD, Engine & Dashboard",
+              d: "100% aset digital (Software CAD Rp6 Jt · Engine Rp14 Jt · Dashboard Rp6 Jt)",
+              c: "#C6F572",
+            },
+            {
+              tag: "Contingency Reserve · 8,3% dari Rp180 Jt",
+              val: 15,
+              dec: 0,
+              prefix: "Rp",
+              t: "Cadangan Risiko Terkendali",
+              d: "9,09% dari subtotal 21 WBS Rp165 Jt untuk kendali risiko & CCB",
+              c: "#E8C97E",
+            },
+            {
+              tag: "OPEX Pasca-Studi (5 Thn) · +14,3% TCO",
+              val: 30,
+              dec: 0,
+              prefix: "+Rp",
+              t: "Cloud Hosting & Server Simulasi",
+              d: "5 tahun × Rp6 Jt/thn di luar pagu 24 minggu → Total 5-Year TCO Studi Rp210 Jt",
+              c: "#8FA895",
+            },
+          ],
+          bridgeTitle: "Jembatan Parameter ke Analisis Finansial — Model A Baseline (Cost-Avoidance Studi Rp180 Jt)",
+          bridgeItems: [
+            { k: "Initial Investment (I₀)", v: "Rp180 Jt (Pagu Nyata)" },
+            { k: "Basis Manfaat", v: "Rework Avoidance (2 IPAL)" },
+            { k: "Annual Net Cash Flow", v: "Rp55–75 Jt/thn" },
+            { k: "NPV & IRR (Moderat)", v: "+Rp62,80 Jt · 22,13%" },
+            { k: "Evaluation Period", v: "5 Tahun (r = 10%)" },
+          ],
           title: "5-Year TCO Proyek Studi Digital",
           num: 210.0,
           bubbles: [
@@ -278,17 +373,6 @@ export function Chapter04Finance({ onOpenQa }) {
                 <div className="inline-flex rounded-full p-0.5 bg-[#121B26] border border-[#F4F1EA]/15 text-xs">
                   <button
                     type="button"
-                    onClick={() => setTcoView("pilot")}
-                    className={`px-3.5 py-1.5 rounded-full cursor-pointer transition-colors ${
-                      tcoView === "pilot"
-                        ? "bg-[#C6F572] text-[#132627] font-semibold"
-                        : "text-[#C5CDC7] hover:text-[#F4F1EA]"
-                    }`}
-                  >
-                    Pilot Model B (Rp805,56 Jt)
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => setTcoView("study")}
                     className={`px-3.5 py-1.5 rounded-full cursor-pointer transition-colors ${
                       tcoView === "study"
@@ -296,7 +380,18 @@ export function Chapter04Finance({ onOpenQa }) {
                         : "text-[#C5CDC7] hover:text-[#F4F1EA]"
                     }`}
                   >
-                    Studi Digital (Rp210 Jt)
+                    Studi Digital (Rp180 Jt · TCO Rp210 Jt)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTcoView("pilot")}
+                    className={`px-3.5 py-1.5 rounded-full cursor-pointer transition-colors ${
+                      tcoView === "pilot"
+                        ? "bg-[#C6F572] text-[#132627] font-semibold"
+                        : "text-[#C5CDC7] hover:text-[#F4F1EA]"
+                    }`}
+                  >
+                    Pilot Model B (TCO Rp805,56 Jt)
                   </button>
                 </div>
               }
@@ -310,49 +405,61 @@ export function Chapter04Finance({ onOpenQa }) {
             </p>
           </ScrollReveal>
 
-          <ScrollReveal delay={70} className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 divide-y divide-[#F4F1EA]/12">
-              {[
-                {
-                  tag: "OPEX Studi · 77,2%",
-                  val: 139,
-                  t: "Tim 4 Internal, Riset & EXT-01",
-                  d: "P-01 Rp34 Jt · 3 Specialist Rp90 Jt · Komputasi Rp9 Jt · EXT-01 Rp6 Jt",
-                  c: "#F4F1EA",
-                },
-                {
-                  tag: "CAPEX Digital · 14,4%",
-                  val: 26,
-                  t: "Software CAD, Engine & Dashboard",
-                  d: "100% aset digital — CAPEX fisik Rp450 Jt murni objek simulasi WBS 5.2",
-                  c: "#C6F572",
-                },
-                {
-                  tag: "Contingency Reserve · 8,3%",
-                  val: 15,
-                  t: "Cadangan Risiko Terkendali",
-                  d: "9,09% dari subtotal WBS Rp165 Jt untuk kendali risiko dan CCB",
-                  c: "#E8C97E",
-                },
-              ].map((b) => (
-                <div key={b.tag} className="py-6 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                  <div>
-                    <div className="text-xs font-medium" style={{ color: b.c }}>
-                      {b.tag}
-                    </div>
-                    <div className="mt-1 font-[family-name:var(--font-serif)] text-3xl text-[#F4F1EA] leading-tight font-normal">
-                      {b.t}
-                    </div>
-                    <div className="mt-1.5 text-xs sm:text-sm text-[#C5CDC7]">{b.d}</div>
+          <ScrollReveal delay={70} className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <div className="lg:col-span-6">
+              <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-[#F4F1EA]/16">
+                <div>
+                  <div className="font-[family-name:var(--font-mono)] text-[10.5px] text-[#C6F572]">
+                    {tco.lensLabel}
                   </div>
-                  <div
-                    className="shrink-0 font-[family-name:var(--font-serif)] text-4xl sm:text-5xl font-normal whitespace-nowrap"
-                    style={{ color: b.c }}
-                  >
-                    <ScrollCountUp value={b.val} prefix="Rp" suffix=" Jt" />
+                  <div className="mt-0.5 font-[family-name:var(--font-serif)] text-2xl sm:text-3xl text-[#F4F1EA]">
+                    {tco.leftTitle}
                   </div>
                 </div>
-              ))}
+                <div className="font-[family-name:var(--font-serif)] text-4xl text-[#C6F572] whitespace-nowrap">
+                  <ScrollCountUp
+                    value={tco.leftTotal}
+                    decimals={tco.leftTotalDec}
+                    prefix="Rp"
+                    suffix=" Jt"
+                    duration={520}
+                  />
+                </div>
+              </div>
+
+              <div className="divide-y divide-[#F4F1EA]/12">
+                {tco.rows.map((b) => (
+                  <div key={b.tag} className="py-5 flex items-center justify-between gap-4">
+                    <div>
+                      <div className="text-xs font-medium" style={{ color: b.c }}>
+                        {b.tag}
+                      </div>
+                      <div className="mt-1 font-[family-name:var(--font-serif)] text-2xl sm:text-[28px] text-[#F4F1EA] leading-tight font-normal">
+                        {b.t}
+                      </div>
+                      <div className="mt-1 text-xs sm:text-[13px] text-[#C5CDC7] leading-relaxed">
+                        {b.d}
+                      </div>
+                    </div>
+                    <div
+                      className="shrink-0 font-[family-name:var(--font-serif)] text-3xl sm:text-[42px] font-normal whitespace-nowrap"
+                      style={{ color: b.c }}
+                    >
+                      <ScrollCountUp
+                        value={b.val}
+                        decimals={b.dec}
+                        prefix={b.prefix}
+                        suffix=" Jt"
+                        duration={520}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <p className="pt-4 border-t border-[#F4F1EA]/12 text-[11.5px] text-[#92A096] leading-relaxed">
+                {tco.leftSubNote}
+              </p>
             </div>
 
             <div className="lg:col-span-6 flex flex-col items-center">
@@ -433,19 +540,11 @@ export function Chapter04Finance({ onOpenQa }) {
             </div>
           </ScrollReveal>
 
-          {/* Bridge Strip to Financial Analysis (Matches Dr. Enriko Slide 7 Bottom Bar) */}
+          {/* Dynamic Bridge Strip to Financial Analysis (Synced with Active TCO Lens) */}
           <ScrollReveal delay={110} className="mt-12 pt-6 ed-rule-t">
-            <div className="text-[11px] text-[#92A096] mb-3">
-              Jembatan Parameter ke Analisis Finansial (Model B Baseline · WBS 5.2)
-            </div>
+            <div className="text-[11px] text-[#92A096] mb-3">{tco.bridgeTitle}</div>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-              {[
-                { k: "Initial Investment (I₀)", v: "Rp450 Jt" },
-                { k: "Annual Gross Benefit", v: "~Rp210 Jt/thn" },
-                { k: "Annual OPEX", v: "Rp55 Jt/thn" },
-                { k: "Annual Net Cash Flow", v: "Rp135–175 Jt/thn" },
-                { k: "Evaluation Period", v: "5 Tahun (r = 10%)" },
-              ].map((item) => (
+              {tco.bridgeItems.map((item) => (
                 <div key={item.k}>
                   <div className="text-[11px] text-[#92A096]">{item.k}</div>
                   <div className="mt-1 font-[family-name:var(--font-mono)] text-xs sm:text-[13px] text-[#F4F1EA]">
@@ -555,11 +654,18 @@ export function Chapter04Finance({ onOpenQa }) {
               <span className="inline-flex items-center gap-1.5 text-xs text-[#92A096]">
                 <Sliders className="w-3.5 h-3.5" />
               </span>
-              {[
-                { key: "pesimis", label: "Pesimis (72%)" },
-                { key: "moderat", label: "Moderat · Baseline (85%)" },
-                { key: "optimis", label: "Optimis (92%)" },
-              ].map((sc) => {
+              {(modelKey === "modelB"
+                ? [
+                    { key: "pesimis", label: "Pesimis (72%)" },
+                    { key: "moderat", label: "Moderat · Baseline (85%)" },
+                    { key: "optimis", label: "Optimis (92%)" },
+                  ]
+                : [
+                    { key: "pesimis", label: "Pesimis (1 IPAL)" },
+                    { key: "moderat", label: "Moderat · Baseline (2 IPAL)" },
+                    { key: "optimis", label: "Optimis (3 IPAL)" },
+                  ]
+              ).map((sc) => {
                 const active = scenarioKey === sc.key;
                 return (
                   <button
@@ -865,16 +971,26 @@ export function Chapter04Finance({ onOpenQa }) {
                     : "border-[#E8C97E]/50 text-[#E8C97E]"
                 }`}
               >
-                {feasible ? "Feasible · Layak" : "Perlu Mitigasi Fouling"}
+                {feasible
+                  ? "Feasible · Layak"
+                  : modelKey === "modelB"
+                    ? "Perlu Mitigasi Fouling"
+                    : "Perlu Adopsi ≥ 2 IPAL"}
               </span>
             </div>
           </div>
 
           <div className="mt-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 text-xs text-[#C5CDC7] leading-relaxed">
             {!feasible ? (
-              <span>
-                <strong className="text-[#E8C97E] font-medium">Kenapa tetap Conditional GO?</strong> Efisiensi 72% berada di bawah titik <em>break-even</em> (~78–80%) — justru inilah alasan studi simulasi dan modul anti-fouling (CR-01) wajib diselesaikan sebelum pengadaan fisik.
-              </span>
+              modelKey === "modelB" ? (
+                <span>
+                  <strong className="text-[#E8C97E] font-medium">Kenapa tetap Conditional GO?</strong> Efisiensi 72% berada di bawah titik <em>break-even</em> (~78–80%) — justru inilah alasan studi simulasi dan modul anti-fouling (CR-01) wajib diselesaikan sebelum pengadaan fisik.
+                </span>
+              ) : (
+                <span>
+                  <strong className="text-[#E8C97E] font-medium">Batas kelayakan Model A:</strong> Jika hasil studi hanya dipakai parsial pada 1 IPAL (NPV -Rp11,29 Jt, IRR 7,61%), manfaat belum menutup pagu Rp180 Jt — desain direkomendasikan direplikasi minimal pada 2 IPAL komunal binaan DLH.
+                </span>
+              )
             ) : (
               <span>
                 <strong className="text-[#F4F1EA] font-medium">
