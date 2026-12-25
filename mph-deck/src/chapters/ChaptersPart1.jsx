@@ -102,6 +102,66 @@ const HLD_LAYERS = [
   },
 ];
 
+const GANTT_PHASE_SPANS = [
+  { id: "1.0", name: "Initiation", start: 1, end: 3, budgetJt: 12, cp: true, milestone: "M1", color: "#86ABB8" },
+  { id: "2.0", name: "Research & Requirements", start: 3, end: 8, budgetJt: 22, cp: true, milestone: "M2", color: "#9BB7A7" },
+  { id: "3.0", name: "Conceptual Design", start: 9, end: 15, budgetJt: 32, cp: true, milestone: "M3", color: "#A9C695" },
+  { id: "4.0", name: "Digital Modeling & Sim", start: 12, end: 22, budgetJt: 52, cp: true, milestone: "M4–M5", color: "#C6F572" },
+  { id: "5.0", name: "Feasibility Analysis", start: 16, end: 23, budgetJt: 23, cp: true, milestone: "M6", color: "#E8C97E" },
+  { id: "6.0", name: "Risk & External Review", start: 15, end: 22, budgetJt: 14, cp: false, milestone: "EXT-01", color: "#D4A373" },
+  { id: "7.0", name: "Documentation & Closing", start: 21, end: 24, budgetJt: 10, cp: true, milestone: "M7", color: "#B8D4A8" },
+];
+
+function GanttZoomModal({ open, onClose }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return createPortal(
+    <div
+      data-lenis-prevent
+      className="fixed inset-0 z-[999] bg-[#0F1B14]/95 backdrop-blur-sm p-4 sm:p-8 flex flex-col"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Zoom HD Gantt Chart 24 Minggu"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="max-w-7xl w-full mx-auto flex items-center justify-between pb-3 mb-3 border-b border-[#F4F1EA]/16">
+        <div className="font-[family-name:var(--font-serif)] text-2xl sm:text-3xl text-[#F4F1EA]">
+          Gantt Chart HD 24 Minggu — Detail 21 Aktivitas WBS
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#F4F1EA]/24 hover:border-[#F4F1EA]/55 text-xs text-[#F4F1EA] cursor-pointer"
+        >
+          <X className="w-4 h-4" /> Tutup (Esc)
+        </button>
+      </div>
+      <div className="max-w-7xl w-full mx-auto flex-1 min-h-0 overflow-auto rounded-xl border border-[#F4F1EA]/16 bg-[#132018] p-2 flex items-center justify-center">
+        <img
+          src="./assets/MPH-2026-01_Gantt_Chart_24_Minggu.png"
+          alt="Gantt Chart 24 Minggu MPH-2026-01"
+          className="max-w-full max-h-full object-contain rounded"
+        />
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 /* ============================================================================
    LIVE INTERACTIVE FILTRATION LAB CANVAS (60fps Matte Scientific Palette)
    Auto-pauses when off-screen or unmounted when switching to HLD tab.
@@ -334,7 +394,18 @@ export function Chapter01Intro({ onOpenQa }) {
   const heroWrapRef = useRef(null);
   const heroMediaRef = useRef(null);
   const heroCopyRef = useRef(null);
+  const [execTab, setExecTab] = useState("summary");
   const [spotlight, setSpotlight] = useState(null);
+  const [execActiveM, setExecActiveM] = useState(0);
+  const [execCpOnly, setExecCpOnly] = useState(false);
+  const [execZoomOpen, setExecZoomOpen] = useState(false);
+
+  const selectedExecMilestone = MILESTONES[execActiveM];
+
+  useEffect(() => {
+    const timer = setTimeout(() => ScrollTrigger.refresh(), 60);
+    return () => clearTimeout(timer);
+  }, [execTab]);
 
   useEffect(() => {
     if (!heroWrapRef.current) return;
@@ -488,7 +559,7 @@ export function Chapter01Intro({ onOpenQa }) {
         </div>
       </div>
 
-      {/* PART B: EXECUTIVE SUMMARY 1-LAYAR + VERDICT + TEAM STRIP (#132627) */}
+      {/* PART B: EXECUTIVE SUMMARY 1-LAYAR + GANTT & MILESTONES TOGGLE (#132627) */}
       <div
         id="verdict-stage"
         className="relative py-28 sm:py-36 px-6 sm:px-10 md:pl-20 lg:pl-24 bg-[#132627]"
@@ -496,188 +567,442 @@ export function Chapter01Intro({ onOpenQa }) {
         <div className="max-w-[1160px] mx-auto">
           <ScrollReveal>
             <ChartHeaderBar
-              indexLabel="01 — Executive Review & Decision"
-              title="Ringkasan Eksekutif: Conditional GO"
-              subtitle="NPV +Rp130,37 juta (IRR 20,27%) pada pagu studi terkunci Rp180 juta dalam 24 minggu, dengan syarat disiplin tiga gerbang kontrol."
-              qaKey="verdict"
+              indexLabel={
+                execTab === "summary"
+                  ? "01 — Executive Review & Decision"
+                  : "01 — Executive Schedule · Gantt Chart & Milestones"
+              }
+              title={
+                execTab === "summary"
+                  ? "Ringkasan Eksekutif: Conditional GO"
+                  : "Gantt Chart 24 Minggu & 7 Milestones"
+              }
+              subtitle={
+                execTab === "summary"
+                  ? "NPV +Rp130,37 juta (IRR 20,27%) pada pagu studi terkunci Rp180 juta dalam 24 minggu, dengan syarat disiplin tiga gerbang kontrol."
+                  : "Linimasa kerja 14 Sep 2026 – 28 Feb 2027 (7 fase, 21 aktivitas WBS senilai Rp165 juta) yang dikunci pada 7 gerbang milestone M1–M7."
+              }
+              qaKey={execTab === "summary" ? "verdict" : "plan"}
               onOpenQa={onOpenQa}
               actionSlot={
-                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#C6F572]/45 text-[#C6F572] text-xs font-medium">
-                  Verdict: Conditional GO
-                </span>
+                <div className="inline-flex rounded-full p-0.5 bg-[#0D1B1C] border border-[#F4F1EA]/15 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setExecTab("summary")}
+                    className={`px-3.5 py-1.5 rounded-full cursor-pointer transition-colors ${
+                      execTab === "summary"
+                        ? "bg-[#C6F572] text-[#132627] font-semibold"
+                        : "text-[#C5CDC7] hover:text-[#F4F1EA]"
+                    }`}
+                  >
+                    Ringkasan Eksekutif
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExecTab("schedule")}
+                    className={`px-3.5 py-1.5 rounded-full cursor-pointer transition-colors ${
+                      execTab === "schedule"
+                        ? "bg-[#C6F572] text-[#132627] font-semibold"
+                        : "text-[#C5CDC7] hover:text-[#F4F1EA]"
+                    }`}
+                  >
+                    Gantt &amp; Milestone
+                  </button>
+                </div>
               }
             />
           </ScrollReveal>
 
-          {/* 4-Row Crisp Hairline Executive Summary (Problem -> Solution -> Targets -> Verdict) */}
-          <ScrollReveal delay={40} className="divide-y divide-[#F4F1EA]/12 border-t border-[#F4F1EA]/14 mb-2">
-            {execRows.map((row) => (
-              <div
-                key={row.label}
-                className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-6 items-baseline"
-              >
-                <div
-                  className={`sm:col-span-2 font-[family-name:var(--font-mono)] text-[11px] ${
-                    row.accent ? "text-[#C6F572]" : "text-[#92A096]"
-                  }`}
-                >
-                  {row.label}
-                </div>
-                <div
-                  className={`sm:col-span-10 text-sm leading-relaxed ${
-                    row.accent ? "text-[#F4F1EA] font-medium" : "text-[#D6DDD7]"
-                  }`}
-                >
-                  {row.text}
-                </div>
-              </div>
-            ))}
-          </ScrollReveal>
-
-          {/* 4 Editorial Hairline KPI Figures */}
-          <ScrollReveal
-            delay={75}
-            className="grid grid-cols-2 lg:grid-cols-4 gap-y-8 gap-x-6 py-10 ed-rule-y"
-          >
-            {[
-              {
-                k: "5-Year TCO Pilot",
-                v: 805.56,
-                d: 2,
-                p: "Rp",
-                s: " Jt",
-                sub: "Pagu Studi Rp180 Jt · TCO Studi Rp210 Jt",
-                c: "#F4F1EA",
-              },
-              {
-                k: "Net Present Value",
-                v: 130.37,
-                d: 2,
-                p: "+Rp",
-                s: " Jt",
-                sub: "Model B Moderat (r = 10%)",
-                c: "#C6F572",
-              },
-              {
-                k: "Internal Rate (IRR)",
-                v: 20.27,
-                d: 2,
-                p: "",
-                s: "%",
-                sub: "2× di atas hurdle rate 10%",
-                c: "#F4F1EA",
-              },
-              {
-                k: "Payback Period",
-                v: 3.09,
-                d: 2,
-                p: "",
-                s: " Thn",
-                sub: "ROI 5 Tahun: 72,22%",
-                c: "#F4F1EA",
-              },
-            ].map((m) => (
-              <div key={m.k}>
-                <div className="text-xs text-[#92A096] tracking-wide">{m.k}</div>
-                <div
-                  className="mt-2 font-[family-name:var(--font-serif)] text-5xl sm:text-[58px] font-normal leading-none whitespace-nowrap"
-                  style={{ color: m.c }}
-                >
-                  <ScrollCountUp value={m.v} decimals={m.d} prefix={m.p} suffix={m.s} />
-                </div>
-                <div className="mt-2.5 text-xs text-[#C5CDC7]">{m.sub}</div>
-              </div>
-            ))}
-          </ScrollReveal>
-
-          {/* 3 Open Flat Editorial Columns (Control Gates Spotlight) */}
-          <ScrollReveal delay={110} className="mt-8">
-            <div className="flex items-center justify-between mb-3 text-xs text-[#92A096]">
-              <span>Tiga pilar kendali utama (klik untuk sorot saat berbicara)</span>
-              {spotlight !== null && (
-                <button
-                  type="button"
-                  onClick={() => setSpotlight(null)}
-                  className="text-[#C6F572] hover:underline cursor-pointer"
-                >
-                  Tampilkan semua
-                </button>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#F4F1EA]/14 ed-rule-b">
-              {pillars.map((p, idx) => {
-                const active = spotlight === idx;
-                const dim = spotlight !== null && spotlight !== idx;
-                return (
-                  <button
-                    key={p.title}
-                    type="button"
-                    onClick={() => setSpotlight(active ? null : idx)}
-                    className={`text-left py-7 lg:py-8 lg:px-7 first:lg:pl-0 last:lg:pr-0 transition-opacity duration-300 cursor-pointer ${
-                      dim ? "opacity-30" : "opacity-100"
-                    }`}
+          {execTab === "summary" ? (
+            <>
+              {/* 4-Row Crisp Hairline Executive Summary (Problem -> Solution -> Targets -> Verdict) */}
+              <ScrollReveal delay={40} className="divide-y divide-[#F4F1EA]/12 border-t border-[#F4F1EA]/14 mb-2">
+                {execRows.map((row) => (
+                  <div
+                    key={row.label}
+                    className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-6 items-baseline"
                   >
-                    <div className="flex items-center justify-between text-xs mb-3.5">
-                      <span className="font-[family-name:var(--font-mono)] text-[#92A096]">
-                        {p.index}
-                      </span>
-                      <span
-                        className={`font-[family-name:var(--font-mono)] text-[11px] ${
-                          active ? "text-[#C6F572]" : "text-[#C5CDC7]"
-                        }`}
-                      >
-                        {p.metric}
-                      </span>
+                    <div
+                      className={`sm:col-span-2 font-[family-name:var(--font-mono)] text-[11px] ${
+                        row.accent ? "text-[#C6F572]" : "text-[#92A096]"
+                      }`}
+                    >
+                      {row.label}
                     </div>
-                    <h4 className="font-[family-name:var(--font-serif)] text-3xl text-[#F4F1EA] leading-tight font-normal">
-                      {p.title}
-                    </h4>
-                    <p className="mt-2.5 text-sm text-[#C5CDC7] leading-relaxed">{p.point}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </ScrollReveal>
-
-          {/* Quiet Early 5-Personel Intro Strip (Existing WebP Avatars, 0 Extra Assets) */}
-          <ScrollReveal delay={140} className="mt-8">
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-4 text-xs text-[#92A096]">
-              <span>
-                Tim Proyek ({PROJECT_META.group} · 4 Internal + 1 Eksternal)
-              </span>
-              <span>
-                STC-01: <strong className="text-[#F4F1EA] font-medium">{PROJECT_META.lecturer}</strong> · SPN-01: DLH Regional
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 pt-4 border-t border-[#F4F1EA]/12">
-              {TEAM_MEMBERS.map((m) => (
-                <div key={m.id} className="flex items-center gap-3 min-w-0">
-                  <img
-                    src={INTRO_AVATARS[m.id]}
-                    alt={m.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-9 h-9 rounded-full object-cover border border-[#F4F1EA]/18 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <div className="font-[family-name:var(--font-mono)] text-[10px] text-[#C6F572]">
-                      {m.id}
-                    </div>
-                    <div className="text-xs font-medium text-[#F4F1EA] truncate">
-                      {m.id === "EXT-01" ? "PT Tirta Enviro*" : m.name}
-                    </div>
-                    <div className="text-[11px] text-[#92A096] truncate">
-                      {SHORT_ROLES[m.id]}
+                    <div
+                      className={`sm:col-span-10 text-sm leading-relaxed ${
+                        row.accent ? "text-[#F4F1EA] font-medium" : "text-[#D6DDD7]"
+                      }`}
+                    >
+                      {row.text}
                     </div>
                   </div>
+                ))}
+              </ScrollReveal>
+
+              {/* 4 Editorial Hairline KPI Figures */}
+              <ScrollReveal
+                delay={75}
+                className="grid grid-cols-2 lg:grid-cols-4 gap-y-8 gap-x-6 py-10 ed-rule-y"
+              >
+                {[
+                  {
+                    k: "5-Year TCO Pilot",
+                    v: 805.56,
+                    d: 2,
+                    p: "Rp",
+                    s: " Jt",
+                    sub: "Pagu Studi Rp180 Jt · TCO Studi Rp210 Jt",
+                    c: "#F4F1EA",
+                  },
+                  {
+                    k: "Net Present Value",
+                    v: 130.37,
+                    d: 2,
+                    p: "+Rp",
+                    s: " Jt",
+                    sub: "Model B Moderat (r = 10%)",
+                    c: "#C6F572",
+                  },
+                  {
+                    k: "Internal Rate (IRR)",
+                    v: 20.27,
+                    d: 2,
+                    p: "",
+                    s: "%",
+                    sub: "2× di atas hurdle rate 10%",
+                    c: "#F4F1EA",
+                  },
+                  {
+                    k: "Payback Period",
+                    v: 3.09,
+                    d: 2,
+                    p: "",
+                    s: " Thn",
+                    sub: "ROI 5 Tahun: 72,22%",
+                    c: "#F4F1EA",
+                  },
+                ].map((m) => (
+                  <div key={m.k}>
+                    <div className="text-xs text-[#92A096] tracking-wide">{m.k}</div>
+                    <div
+                      className="mt-2 font-[family-name:var(--font-serif)] text-5xl sm:text-[58px] font-normal leading-none whitespace-nowrap"
+                      style={{ color: m.c }}
+                    >
+                      <ScrollCountUp value={m.v} decimals={m.d} prefix={m.p} suffix={m.s} />
+                    </div>
+                    <div className="mt-2.5 text-xs text-[#C5CDC7]">{m.sub}</div>
+                  </div>
+                ))}
+              </ScrollReveal>
+
+              {/* 3 Open Flat Editorial Columns (Control Gates Spotlight) */}
+              <ScrollReveal delay={110} className="mt-8">
+                <div className="flex items-center justify-between mb-3 text-xs text-[#92A096]">
+                  <span>Tiga pilar kendali utama (klik untuk sorot saat berbicara)</span>
+                  {spotlight !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setSpotlight(null)}
+                      className="text-[#C6F572] hover:underline cursor-pointer"
+                    >
+                      Tampilkan semua
+                    </button>
+                  )}
                 </div>
-              ))}
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#F4F1EA]/14 ed-rule-b">
+                  {pillars.map((p, idx) => {
+                    const active = spotlight === idx;
+                    const dim = spotlight !== null && spotlight !== idx;
+                    return (
+                      <button
+                        key={p.title}
+                        type="button"
+                        onClick={() => setSpotlight(active ? null : idx)}
+                        className={`text-left py-7 lg:py-8 lg:px-7 first:lg:pl-0 last:lg:pr-0 transition-opacity duration-300 cursor-pointer ${
+                          dim ? "opacity-30" : "opacity-100"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between text-xs mb-3.5">
+                          <span className="font-[family-name:var(--font-mono)] text-[#92A096]">
+                            {p.index}
+                          </span>
+                          <span
+                            className={`font-[family-name:var(--font-mono)] text-[11px] ${
+                              active ? "text-[#C6F572]" : "text-[#C5CDC7]"
+                            }`}
+                          >
+                            {p.metric}
+                          </span>
+                        </div>
+                        <h4 className="font-[family-name:var(--font-serif)] text-3xl text-[#F4F1EA] leading-tight font-normal">
+                          {p.title}
+                        </h4>
+                        <p className="mt-2.5 text-sm text-[#C5CDC7] leading-relaxed">{p.point}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </ScrollReveal>
+
+              {/* Quiet Early 5-Personel Intro Strip (Existing Avatars, 0 Extra Assets) */}
+              <ScrollReveal delay={140} className="mt-8">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-4 text-xs text-[#92A096]">
+                  <span>
+                    Tim Proyek ({PROJECT_META.group} · 4 Internal + 1 Eksternal)
+                  </span>
+                  <span>
+                    STC-01: <strong className="text-[#F4F1EA] font-medium">{PROJECT_META.lecturer}</strong> · SPN-01: DLH Regional
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 pt-4 border-t border-[#F4F1EA]/12">
+                  {TEAM_MEMBERS.map((m) => (
+                    <div key={m.id} className="flex items-center gap-3 min-w-0">
+                      <img
+                        src={INTRO_AVATARS[m.id]}
+                        alt={m.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-9 h-9 rounded-full object-cover border border-[#F4F1EA]/18 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div className="font-[family-name:var(--font-mono)] text-[10px] text-[#C6F572]">
+                          {m.id}
+                        </div>
+                        <div className="text-xs font-medium text-[#F4F1EA] truncate">
+                          {m.id === "EXT-01" ? "PT Tirta Enviro*" : m.name}
+                        </div>
+                        <div className="text-[11px] text-[#92A096] truncate">
+                          {SHORT_ROLES[m.id]}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </ScrollReveal>
+            </>
+          ) : (
+            /* EXECUTIVE GANTT CHART + 7 MILESTONES (M1–M7) IN-PLACE VIEW */
+            <div className="space-y-8">
+              {/* Top Meta & Controls Bar */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#F4F1EA]/14">
+                <div className="font-[family-name:var(--font-mono)] text-[11.5px] text-[#C5CDC7]">
+                  <span className="text-[#C6F572]">14 Sep 2026 – 28 Feb 2027</span> · 24 Minggu · 7 Fase · 21 WBS (Rp165 Jt) · 7 Milestones
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setExecCpOnly((v) => !v)}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs cursor-pointer transition-colors ${
+                      execCpOnly
+                        ? "bg-[#D96B6B] border-[#D96B6B] text-[#132627] font-semibold"
+                        : "border-[#F4F1EA]/22 text-[#F4F1EA] hover:border-[#F4F1EA]/55"
+                    }`}
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    {execCpOnly ? "Jalur Kritis Aktif" : "Sorot Jalur Kritis"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExecZoomOpen(true)}
+                    className="px-3.5 py-1.5 rounded-full border border-[#F4F1EA]/22 hover:border-[#C6F572]/60 text-xs text-[#F4F1EA] hover:text-[#C6F572] transition-colors cursor-pointer"
+                  >
+                    Zoom HD Gantt (21 WBS)
+                  </button>
+                </div>
+              </div>
+
+              {/* 24-Week Interactive Gantt Chart synced with Active Milestone Guideline */}
+              <div className="space-y-3 py-5 ed-rule-y">
+                {/* Month Ruler */}
+                <div className="grid grid-cols-12 gap-3 pb-2 border-b border-[#F4F1EA]/12">
+                  <div className="col-span-4 lg:col-span-3 text-xs text-[#92A096]">
+                    Fase WBS &amp; Pagu
+                  </div>
+                  <div className="col-span-8 lg:col-span-9 grid grid-cols-6 gap-1.5 text-center font-[family-name:var(--font-mono)] text-[11px] text-[#C5CDC7]">
+                    {["Sep '26", "Okt '26", "Nov '26", "Des '26", "Jan '27", "Feb '27"].map((m) => (
+                      <div key={m} className="py-1 border-b border-[#F4F1EA]/10">
+                        {m}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Milestone Marker Rail aligned to the 24-week coordinate track */}
+                <div className="grid grid-cols-12 gap-3 items-center pb-1">
+                  <div className="col-span-4 lg:col-span-3 font-[family-name:var(--font-mono)] text-[10.5px] text-[#C6F572]">
+                    Gerbang M1–M7
+                  </div>
+                  <div className="col-span-8 lg:col-span-9 relative h-6">
+                    <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-[#F4F1EA]/12" />
+                    {MILESTONES.map((m, idx) => {
+                      const active = idx === execActiveM;
+                      const leftPct = ((m.week - 0.5) / 24) * 100;
+                      return (
+                        <button
+                          key={m.code}
+                          type="button"
+                          onClick={() => setExecActiveM(idx)}
+                          title={`${m.code} · W${m.week} (${m.date}) — ${m.name}`}
+                          style={{ left: `${leftPct}%` }}
+                          className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 group cursor-pointer flex flex-col items-center"
+                        >
+                          <span
+                            className={`block w-2.5 h-2.5 rotate-45 border transition-all ${
+                              active
+                                ? "bg-[#C6F572] border-[#C6F572] scale-125"
+                                : "bg-[#132627] border-[#F4F1EA]/55 group-hover:border-[#C6F572]"
+                            }`}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 7 Phase Bars with vertical active-milestone week hairline */}
+                <div className="relative space-y-2.5">
+                  {GANTT_PHASE_SPANS.map((p) => {
+                    const leftPct = ((p.start - 1) / 24) * 100;
+                    const widthPct = ((p.end - p.start + 1) / 24) * 100;
+                    const dimmed = execCpOnly && !p.cp;
+                    const markerPct = ((selectedExecMilestone.week - 0.5) / 24) * 100;
+                    return (
+                      <div
+                        key={p.id}
+                        className={`grid grid-cols-12 gap-3 items-center transition-opacity duration-300 ${
+                          dimmed ? "opacity-25" : "opacity-100"
+                        }`}
+                      >
+                        <div className="col-span-4 lg:col-span-3 pr-2 flex items-baseline justify-between gap-2 min-w-0">
+                          <span className="truncate text-[13px] text-[#F4F1EA]">
+                            <span className="font-[family-name:var(--font-mono)] text-[11px] text-[#C6F572] mr-1.5">
+                              {p.id}
+                            </span>
+                            {p.name}
+                          </span>
+                          <span className="hidden sm:inline shrink-0 font-[family-name:var(--font-mono)] text-[10.5px] text-[#92A096]">
+                            Rp{p.budgetJt}Jt
+                          </span>
+                        </div>
+
+                        <div className="col-span-8 lg:col-span-9 relative h-7 rounded-full bg-[#0D1B1C] overflow-hidden">
+                          {/* Active Milestone Vertical Week Guide */}
+                          <span
+                            aria-hidden="true"
+                            className="absolute top-0 bottom-0 w-px bg-[#C6F572]/55 z-10 pointer-events-none transition-all duration-300"
+                            style={{ left: `${markerPct}%` }}
+                          />
+                          <div
+                            className="absolute top-1 bottom-1 rounded-full flex items-center justify-between gap-1 px-2.5 overflow-hidden font-[family-name:var(--font-mono)] text-[10px] font-semibold transition-colors duration-300"
+                            style={{
+                              left: `${leftPct}%`,
+                              width: `${widthPct}%`,
+                              backgroundColor: p.cp && execCpOnly ? "#D96B6B" : p.color,
+                              color: "#132627",
+                            }}
+                          >
+                            <span className="whitespace-nowrap truncate">
+                              W{p.start}–W{p.end}
+                            </span>
+                            {p.end - p.start >= 5 && (
+                              <span className="hidden md:inline text-[9.5px] whitespace-nowrap shrink-0 opacity-85">
+                                {p.milestone}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Critical Path Summary Line */}
+                <div className="pt-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 font-[family-name:var(--font-mono)] text-[11px] text-[#C5CDC7]">
+                  <span>
+                    <strong className="text-[#E8C97E] font-medium">Critical Path A (10 Aktivitas · 0 Slack):</strong>{" "}
+                    1.1 → 1.3 → 2.1 → 2.3 (M2) → 3.1 → 3.2 (M3) → 4.2 (M4) → 4.4 (M5) → 5.3 (M6) → 7.2 (M7)
+                  </span>
+                  <span className="text-[#C6F572] shrink-0">
+                    Sorotan: {selectedExecMilestone.code} (W{selectedExecMilestone.week})
+                  </span>
+                </div>
+              </div>
+
+              {/* 7 Milestones (M1–M7) Hairline Executive Matrix */}
+              <div>
+                <div className="flex items-baseline justify-between gap-2 mb-3 text-xs text-[#92A096]">
+                  <span>7 Gerbang Milestone Utama (klik untuk menyorot minggu pada Gantt di atas)</span>
+                  <span className="font-[family-name:var(--font-mono)] text-[11px] text-[#C5CDC7]">
+                    Sign-off: SPN-01 · STC-01 · P-01
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 border-y border-[#F4F1EA]/15 divide-y sm:divide-y-0 lg:divide-x divide-[#F4F1EA]/12">
+                  {MILESTONES.map((m, idx) => {
+                    const active = idx === execActiveM;
+                    return (
+                      <button
+                        key={m.code}
+                        type="button"
+                        onClick={() => setExecActiveM(idx)}
+                        className={`relative p-3.5 text-left transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#F4F1EA]/[0.07] text-[#F4F1EA]"
+                            : "text-[#C5CDC7] hover:bg-[#F4F1EA]/[0.03] hover:text-[#F4F1EA]"
+                        }`}
+                      >
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-x-0 bottom-0 h-0.5 bg-[#C6F572]"
+                          />
+                        )}
+                        <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[11px]">
+                          <span className={active ? "text-[#C6F572] font-semibold" : "text-[#F4F1EA]"}>
+                            {m.code}
+                          </span>
+                          <span className="text-[10px] text-[#92A096]">W{m.week}</span>
+                        </div>
+                        <div className="mt-1.5 text-xs font-medium text-[#F4F1EA] leading-snug">
+                          {m.name}
+                        </div>
+                        <div className="mt-1 font-[family-name:var(--font-mono)] text-[10px] text-[#92A096]">
+                          {m.date}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Active Milestone Gate Detail Strip */}
+                <div className="py-4 border-b border-[#F4F1EA]/12 flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
+                  <div className="text-sm text-[#D6DDD7] leading-relaxed">
+                    <span className="font-[family-name:var(--font-mono)] text-xs text-[#C6F572] mr-2">
+                      {selectedExecMilestone.code} · Minggu {selectedExecMilestone.week} ({selectedExecMilestone.date})
+                    </span>
+                    <strong className="text-[#F4F1EA] font-medium mr-1.5">
+                      {selectedExecMilestone.name}:
+                    </strong>
+                    {selectedExecMilestone.desc}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => smoothScrollToId("ch-plan")}
+                    className="shrink-0 text-xs text-[#C6F572] hover:underline cursor-pointer self-start sm:self-auto"
+                  >
+                    Lihat WBS detail di Bab 03 →
+                  </button>
+                </div>
+              </div>
             </div>
-          </ScrollReveal>
+          )}
         </div>
       </div>
+
+      <GanttZoomModal open={execZoomOpen} onClose={() => setExecZoomOpen(false)} />
     </section>
   );
 }
@@ -1066,18 +1391,6 @@ export function Chapter03Plan({ onOpenQa }) {
     return () => obs.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!zoomOpen) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        setZoomOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [zoomOpen]);
-
   const roleMap = { spn: "SPN-01", p1: "P-01", p2: "P-02", p3: "P-03", p4: "P-04", ext: "EXT-01" };
   const getA = (raci) => {
     const found = Object.entries(raci).find(([, val]) => val === "A");
@@ -1089,15 +1402,7 @@ export function Chapter03Plan({ onOpenQa }) {
       .map(([k]) => roleMap[k])
       .join(", ");
 
-  const phaseSpans = [
-    { id: "1.0", name: "Initiation", start: 1, end: 3, cp: true, milestone: "M1", color: "#86ABB8" },
-    { id: "2.0", name: "Research & Requirements", start: 3, end: 8, cp: true, milestone: "M2", color: "#9BB7A7" },
-    { id: "3.0", name: "Conceptual Design", start: 9, end: 15, cp: true, milestone: "M3", color: "#A9C695" },
-    { id: "4.0", name: "Digital Modeling & Sim", start: 12, end: 22, cp: true, milestone: "M4–M5", color: "#C6F572" },
-    { id: "5.0", name: "Feasibility Analysis", start: 16, end: 23, cp: true, milestone: "M6", color: "#E8C97E" },
-    { id: "6.0", name: "Risk & External Review", start: 15, end: 22, cp: false, milestone: "EXT-01", color: "#D4A373" },
-    { id: "7.0", name: "Documentation & Closing", start: 21, end: 24, cp: true, milestone: "M7", color: "#B8D4A8" },
-  ];
+  const phaseSpans = GANTT_PHASE_SPANS;
 
   return (
     <section id="ch-plan" className="relative w-full bg-[#2E4330]">
@@ -1542,41 +1847,7 @@ export function Chapter03Plan({ onOpenQa }) {
         </div>
       </div>
 
-      {/* Matte HD Gantt PNG Portal Lightbox */}
-      {zoomOpen &&
-        createPortal(
-          <div
-            data-lenis-prevent
-            className="fixed inset-0 z-[999] bg-[#0F1B14]/95 backdrop-blur-sm p-4 sm:p-8 flex flex-col"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Zoom HD Gantt Chart 24 Minggu"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setZoomOpen(false);
-            }}
-          >
-            <div className="max-w-7xl w-full mx-auto flex items-center justify-between pb-3 mb-3 border-b border-[#F4F1EA]/16">
-              <div className="font-[family-name:var(--font-serif)] text-2xl sm:text-3xl text-[#F4F1EA]">
-                Gantt Chart HD 24 Minggu — Detail 21 Aktivitas WBS
-              </div>
-              <button
-                type="button"
-                onClick={() => setZoomOpen(false)}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#F4F1EA]/24 hover:border-[#F4F1EA]/55 text-xs text-[#F4F1EA] cursor-pointer"
-              >
-                <X className="w-4 h-4" /> Tutup (Esc)
-              </button>
-            </div>
-            <div className="max-w-7xl w-full mx-auto flex-1 min-h-0 overflow-auto rounded-xl border border-[#F4F1EA]/16 bg-[#132018] p-2 flex items-center justify-center">
-              <img
-                src="./assets/MPH-2026-01_Gantt_Chart_24_Minggu.png"
-                alt="Gantt Chart 24 Minggu MPH-2026-01"
-                className="max-w-full max-h-full object-contain rounded"
-              />
-            </div>
-          </div>,
-          document.body
-        )}
+      <GanttZoomModal open={zoomOpen} onClose={() => setZoomOpen(false)} />
     </section>
   );
 }
